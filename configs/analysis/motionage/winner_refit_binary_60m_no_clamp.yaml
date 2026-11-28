@@ -1,0 +1,79 @@
+analysis:
+  name: motionage_winner_refit_binary_60m_no_clamp
+  output_dir: experiments/gru_mortstat_60m/scratch_tuning/formal_tuning_60m_seq_202604022318/winner_refit_trainval/motionage_no_clamp
+  random_seed: 42
+  official_feature_set: motionage_accel
+
+source_model:
+  adapter: winner_refit_binary
+  stage1_config_path: experiments/gru_mortstat_60m/scratch_tuning/formal_tuning_60m_seq_202604022318/winner_refit_trainval/config.yaml
+  checkpoint_path: experiments/gru_mortstat_60m/scratch_tuning/formal_tuning_60m_seq_202604022318/winner_refit_trainval/checkpoints/best_model.pt
+
+participant_predictions:
+  export_table: true
+  aggregation_level: participant
+  probability_aggregation: mean
+  include_participant_logit: true
+  metadata_columns:
+    - RIDAGEYR
+    - RIAGENDR
+  metadata_sources:
+    - parquet_path: data/processed/nhanes_mortality_covariates/nhanes_mortality_covariates_l1.parquet
+      id_column: SEQN
+      columns:
+        - RIAGENDR
+
+mapping:
+  method: sex_specific_logistic_inverse
+  fit_partitions:
+    - train
+  representative_probability: median
+  clip_eps: 1.0e-4
+  weighted_fit: true
+  clamp_output_to_fit_age_range: false
+  require_positive_beta: true
+
+secondary_evaluation:
+  enabled: true
+  estimator:
+    type: logistic_regression
+  feature_sets:
+    - name: chronological_age_baseline
+      columns:
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: true
+    - name: motionage_raw
+      columns:
+        - MotionAge
+        - RIAGENDR
+      enabled: true
+    - name: motionage_accel
+      columns:
+        - MotionAgeAccel
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: true
+    - name: stage1_probability
+      columns:
+        - participant_probability
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: true
+    - name: stage1_logit
+      columns:
+        - participant_logit
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: false
+
+bootstrap:
+  enabled: true
+  n_resamples: 1000
+  ci_level: 0.95
+
+plots:
+  enabled: true
+  mapping_diagnostics: true
+  motionage_summary_plots: true
+  secondary_auroc_barplot: true

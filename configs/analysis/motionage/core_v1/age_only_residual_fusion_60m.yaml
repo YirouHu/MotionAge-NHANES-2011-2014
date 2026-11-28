@@ -1,0 +1,73 @@
+analysis:
+  name: motionage_gru_mortstat_covariates_age_only_residual_fusion_60m
+  output_dir: experiments/gru_mortstat_covariates_60m/core_v1/age_only_residual_fusion_scratch/formal_tuning_60m_age_only_202604032318/winner_refit_trainval/motionage_no_clamp
+  random_seed: 42
+
+source_model:
+  adapter: winner_refit_binary
+  stage1_config_path: experiments/gru_mortstat_covariates_60m/core_v1/age_only_residual_fusion_scratch/formal_tuning_60m_age_only_202604032318/winner_refit_trainval/config.yaml
+  checkpoint_path: experiments/gru_mortstat_covariates_60m/core_v1/age_only_residual_fusion_scratch/formal_tuning_60m_age_only_202604032318/winner_refit_trainval/checkpoints/best_model.pt
+
+participant_predictions:
+  export_table: true
+  aggregation_level: participant
+  probability_aggregation: mean
+  include_participant_logit: true
+  metadata_columns:
+    - RIDAGEYR
+    - RIAGENDR
+
+mapping:
+  method: sex_specific_logistic_inverse
+  fit_partitions:
+    - train
+    - validation
+  representative_probability: median
+  clip_eps: 1.0e-4
+  weighted_fit: true
+  require_positive_beta: true
+
+secondary_evaluation:
+  enabled: true
+  estimator:
+    type: logistic_regression
+  feature_sets:
+    - name: chronological_age_baseline
+      columns:
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: true
+    - name: motionage_raw
+      columns:
+        - MotionAge
+        - RIAGENDR
+      enabled: true
+    - name: motionage_accel
+      columns:
+        - MotionAgeAccel
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: true
+    - name: stage1_probability
+      columns:
+        - participant_probability
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: true
+    - name: stage1_logit
+      columns:
+        - participant_logit
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: false
+
+bootstrap:
+  enabled: true
+  n_resamples: 1000
+  ci_level: 0.95
+
+plots:
+  enabled: true
+  mapping_diagnostics: true
+  motionage_summary_plots: true
+  secondary_auroc_barplot: true

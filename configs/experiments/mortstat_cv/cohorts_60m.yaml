@@ -1,0 +1,23 @@
+cohorts:
+  - cohort_id: all_test
+    filters: []
+  - cohort_id: male
+    filters:
+      - column: RIAGENDR
+        op: eq
+        value: 1
+  - cohort_id: female
+    filters:
+      - column: RIAGENDR
+        op: eq
+        value: 2
+  - cohort_id: age_lt_65
+    filters:
+      - column: RIDAGEYR
+        op: lt
+        value: 65
+  - cohort_id: age_ge_65
+    filters:
+      - column: RIDAGEYR
+        op: ge
+        value: 65

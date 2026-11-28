@@ -1,0 +1,24 @@
+# fitbit data from raw to downsample.
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  log_dir: logs/preprocessing
+
+clean:
+  keep_calibration: false
+
+wear_time:
+  enable: true
+  min_period_len: 90
+  spike_tolerance: 2
+  spike_stim_min: 0
+  spike_stim_max: 100
+  spike_surround_min: 30
+  n_jobs: -1
+  verbose: true
+  show_progress: true
+
+downsample:
+  enable: true
+  interval: 5
+  threshold: 0.2

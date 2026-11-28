@@ -1,0 +1,108 @@
+experiment:
+  name: gru_covariates_level1_residual_fusion_warmstart
+  output_dir: experiments/gru_covariates/core_v1/level1_residual_fusion_warmstart
+  skip_final_eval: false
+  init_checkpoint: experiments/gru_age/tuning/trial_15/checkpoints/best_model.pt
+  init_strict: false
+  inherit_from_anchor:
+    windowing: true
+    model_keys:
+      - hidden_size
+      - num_layers
+      - dropout
+      - hour_emb_dim
+      - day_emb_dim
+
+data:
+  parquet_path: data/processed/cleaned_cal_no/wear_time_len90_tol2_stim100_surr30/downsampled_5min_thresh0.2/fitbit_downsampled.parquet
+  feature_columns:
+    - intensity_mean
+    - PAXHOUR
+    - PAXDAY
+    - attention_flag
+  target_column: RIDAGEYR
+  id_column: SEQN
+  max_participants: null
+  normalize_intensity: true
+  covariates:
+    enabled: true
+    parquet_path: data/processed/nhanes_covariates/nhanes_covariates_l1.parquet
+    metadata_path: data/processed/nhanes_covariates/metadata_l1.yaml
+    levels: [1]
+
+split:
+  mode: precomputed
+  precomputed_dir: data/splits/gru_seed42
+  test_size: 0.2
+  val_size: 0.25
+  random_seed: 42
+
+model:
+  type: gru_covariates
+  categorical_embedding_dim: 4
+  covariate_hidden_dim: 64
+  covariate_output_dim: 32
+  fusion_hidden_dim: 64
+  fusion_dropout: 0.1
+  prediction_mode: residual
+  zero_init_residual: true
+
+training:
+  max_epochs: 200
+  batch_size: 128
+  eval_batch_size: 128
+  learning_rate: 0.001
+  weight_decay: 0.00020118018339998177
+  scheduler_patience: 5
+  scheduler_factor: 0.5
+  early_stopping_patience: 12
+  grad_clip_norm: 1.0
+  num_workers: 0
+  limit_train_batches: null
+  limit_val_batches: null
+  parameter_groups:
+    - name: backbone
+      module_prefixes:
+        - hour_embedding
+        - day_embedding
+        - recurrent
+        - head
+      lr_scale: 0.25
+    - name: covariate_modules
+      module_prefixes:
+        - categorical_embeddings
+        - covariate_encoder
+        - fusion_mlp
+      lr_scale: 1.0
+  freeze_schedule:
+    - start_epoch: 1
+      label: new_modules_only
+      freeze_module_prefixes:
+        - hour_embedding
+        - day_embedding
+        - recurrent
+        - head
+    - start_epoch: 6
+      label: unfreeze_head
+      freeze_module_prefixes:
+        - hour_embedding
+        - day_embedding
+        - recurrent
+    - start_epoch: 11
+      label: full_finetune
+      freeze_module_prefixes: []
+
+tuning:
+  n_trials: 12
+  n_jobs: 1
+  timeout: null
+  storage: auto
+  study_name: gru_covariates_level1_residual_fusion_warmstart
+  save_trial_metrics: false
+  post_eval_top_k: 3
+  pruner:
+    type: MedianPruner
+    n_startup_trials: 4
+    n_warmup_steps: 5
+
+device: auto

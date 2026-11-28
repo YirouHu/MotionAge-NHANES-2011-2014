@@ -1,0 +1,27 @@
+study:
+  study_id: mortality_cv_gru_primary_60m_1114
+  task: mortality_60m
+  n_folds: 5
+  fold_root: data/splits/mortstat_1114_60m_cv_seed42
+  training_seed: 42
+  analysis_template_path: configs/analysis/motionage/winner_refit_binary_60m_no_clamp_1114.yaml
+  official_feature_set: motionage_accel
+
+models:
+  - model_id: gru_fitbit_only
+    family: gru
+    source_config_path: experiments/nhanes1114/gru_mortstat_60m/scratch_tuning/official_202610310853/winner_refit_trainval/config.yaml
+  - model_id: gru_age_only_latefusion
+    family: gru
+    source_config_path: experiments/nhanes1114/gru_mortstat_covariates_60m/core_v1/age_only_latefusion_scratch/official_202610311630/winner_refit_trainval/config.yaml
+  - model_id: gru_age_only_residual
+    family: gru
+    source_config_path: experiments/nhanes1114/gru_mortstat_covariates_60m/core_v1/age_only_residual_fusion_scratch/official_202611010051/winner_refit_trainval/config.yaml
+  - model_id: gru_level1_latefusion
+    family: gru
+    source_config_path: experiments/nhanes1114/gru_mortstat_covariates_60m/core_v1/level1_latefusion_scratch/official_202611010629/winner_refit_trainval/config.yaml
+  - model_id: gru_level1_residual
+    family: gru
+    source_config_path: experiments/nhanes1114/gru_mortstat_covariates_60m/core_v1/level1_residual_fusion_scratch/official_202611011430/winner_refit_trainval/config.yaml
+
+not_ready_models: []

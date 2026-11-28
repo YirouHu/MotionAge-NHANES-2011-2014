@@ -1,0 +1,76 @@
+analysis:
+  name: covariateage_baseline_age_plus_l1_60m_gru_cohort
+  representation_name: CovariateAge
+  output_dir: experiments/mortstat_covariate_baselines/core_v1/age_plus_l1/seed42_20260401224435/covariateage_no_clamp_gru_cohort
+  random_seed: 42
+
+source_model:
+  adapter: covariate_baseline_logreg_manifest
+  run_manifest_path: experiments/mortstat_covariate_baselines/core_v1/age_plus_l1/seed42_20260401224435/run_manifest.json
+
+participant_predictions:
+  export_table: true
+  aggregation_level: participant
+  probability_aggregation: mean
+  include_participant_logit: true
+  metadata_columns:
+    - RIDAGEYR
+    - RIAGENDR
+  cohort_filter:
+    path: experiments/gru_mortstat_60m/scratch_tuning/formal_tuning_60m_seq_202604022318/winner_refit_trainval/motionage_no_clamp/inputs/participant_predictions.csv
+    id_column: SEQN
+
+mapping:
+  method: sex_specific_logistic_inverse
+  fit_partitions:
+    - train
+    - validation
+  representative_probability: median
+  clip_eps: 1.0e-4
+  weighted_fit: true
+  require_positive_beta: true
+
+secondary_evaluation:
+  enabled: true
+  estimator:
+    type: logistic_regression
+  feature_sets:
+    - name: chronological_age_baseline
+      columns:
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: true
+    - name: covariateage_raw
+      columns:
+        - CovariateAge
+        - RIAGENDR
+      enabled: true
+    - name: covariateage_accel
+      columns:
+        - CovariateAgeAccel
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: true
+    - name: stage1_probability
+      columns:
+        - participant_probability
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: true
+    - name: stage1_logit
+      columns:
+        - participant_logit
+        - RIDAGEYR
+        - RIAGENDR
+      enabled: false
+
+bootstrap:
+  enabled: true
+  n_resamples: 1000
+  ci_level: 0.95
+
+plots:
+  enabled: true
+  mapping_diagnostics: true
+  motionage_summary_plots: true
+  secondary_auroc_barplot: true

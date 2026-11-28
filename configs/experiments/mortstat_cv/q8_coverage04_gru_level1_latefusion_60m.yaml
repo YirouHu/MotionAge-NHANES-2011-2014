@@ -1,0 +1,13 @@
+study:
+  study_id: q8_wear_aware_preprocessing_coverage04_60m
+  task: mortality_60m
+  n_folds: 5
+  fold_root: data/splits/mortstat_60m_cv_seed42
+  training_seed: 42
+  analysis_template_path: configs/analysis/motionage/winner_refit_binary_60m_no_clamp.yaml
+  official_feature_set: motionage_accel
+
+models:
+  - model_id: gru_level1_latefusion_coverage04
+    family: gru
+    source_config_path: configs/experiments/gru_mortstat_covariates/q8_level1_latefusion_scratch_coverage04_60m.yaml

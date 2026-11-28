@@ -1,0 +1,136 @@
+experiment:
+  name: gru_mortstat_scratch_tuning_60m
+  output_dir: experiments/gru_mortstat_60m/scratch_tuning
+  skip_final_eval: false
+  init_checkpoint: null
+  init_strict: false
+
+task:
+  type: binary_classification
+  selection_metric: auprc
+  threshold_metric: balanced_accuracy
+
+labeling:
+  followup_month_column: permth_int
+  followup_months: 60
+  target_definition: I(mortstat = 1 and permth_int <= 60)
+
+data:
+  parquet_path: data/processed/activity_mortstat/activity_mortstat_joined.parquet
+  target_source: parquet
+  feature_columns:
+    - intensity_mean
+    - PAXHOUR
+    - PAXDAY
+    - attention_flag
+  target_column: mortstat
+  id_column: SEQN
+  max_participants: null
+  normalize_intensity: true
+
+split:
+  mode: precomputed
+  precomputed_dir: data/splits/gru_mortstat_seed42
+  test_size: 0.2
+  val_size: 0.25
+  random_seed: 42
+
+windowing:
+  seq_len:
+    default: 2016
+    search:
+      type: categorical
+      choices: [1008, 2016]
+  stride_ratio:
+    default: 1.0
+    search:
+      type: categorical
+      choices: [0.5, 1.0]
+  target_mode: participant
+  min_attention_ratio: 0.3
+
+model:
+  type:
+    default: gru_binary
+  hidden_size:
+    default: 32
+    search:
+      type: categorical
+      choices: [32, 48, 64, 96, 128]
+  num_layers:
+    default: 1
+    search:
+      type: int
+      low: 1
+      high: 2
+  dropout:
+    default: 0.1
+    search:
+      type: float
+      low: 0.0
+      high: 0.3
+  hour_emb_dim:
+    default: 4
+    search:
+      type: categorical
+      choices: [4, 8]
+  day_emb_dim:
+    default: 2
+    search:
+      type: categorical
+      choices: [2, 4]
+
+training:
+  max_epochs: 80
+  torch_num_threads: 4
+  torch_num_interop_threads: 1
+  batch_size:
+    default: 128
+    search:
+      type: categorical
+      choices: [64, 128]
+  eval_batch_size: 128
+  learning_rate:
+    default: 0.001
+    search:
+      type: float
+      low: 1.0e-4
+      high: 3.0e-3
+      log: true
+  weight_decay:
+    default: 0.0001
+    search:
+      type: float
+      low: 1.0e-5
+      high: 1.0e-3
+      log: true
+  scheduler_patience: 5
+  scheduler_factor: 0.5
+  early_stopping_patience: 10
+  grad_clip_norm: 1.0
+  num_workers: 0
+  limit_train_batches: null
+  limit_val_batches: null
+
+tuning:
+  n_trials: 20
+  n_jobs: 3
+  timeout: null
+  storage: auto
+  study_name: gru_mortstat_60m_v1_scratch_tuning
+  save_trial_metrics: false
+  post_eval_top_k: 3
+  pruner:
+    type: MedianPruner
+    n_startup_trials: 4
+    n_warmup_steps: 5
+
+final_refit:
+  enabled: true
+  run_after_tuning: true
+  combine_train_val: true
+  epochs: 18
+  output_subdir: winner_refit_trainval
+  use_winner_threshold: true
+
+device: cpu

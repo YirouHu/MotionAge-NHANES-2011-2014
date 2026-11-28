@@ -1,0 +1,42 @@
+study:
+  study_id: mortality_cv_primary_60m
+  task: mortality_60m
+  n_folds: 5
+  fold_root: data/splits/mortstat_60m_cv_seed42
+  training_seed: 42
+  analysis_template_path: configs/analysis/motionage/winner_refit_binary_60m_no_clamp.yaml
+  official_feature_set: motionage_accel
+
+models:
+  - model_id: gru_fitbit_only
+    family: gru
+    source_config_path: experiments/gru_mortstat_60m/scratch_tuning/formal_tuning_60m_seq_202604022318/winner_refit_trainval/config.yaml
+  - model_id: gru_age_only_latefusion
+    family: gru
+    source_config_path: experiments/gru_mortstat_covariates_60m/core_v1/age_only_latefusion_scratch/formal_tuning_60m_age_only_202604032318/winner_refit_trainval/config.yaml
+  - model_id: gru_age_only_residual
+    family: gru
+    source_config_path: experiments/gru_mortstat_covariates_60m/core_v1/age_only_residual_fusion_scratch/formal_tuning_60m_age_only_202604032318/winner_refit_trainval/config.yaml
+  - model_id: gru_level1_latefusion
+    family: gru
+    source_config_path: experiments/gru_mortstat_covariates_60m/core_v1/level1_latefusion_scratch/formal_tuning_60m_seq_202604030148/winner_refit_trainval/config.yaml
+  - model_id: gru_level1_residual
+    family: gru
+    source_config_path: experiments/gru_mortstat_covariates_60m/core_v1/level1_residual_fusion_scratch/formal_tuning_60m_seq_202604030148/winner_refit_trainval/config.yaml
+  - model_id: transformer_fitbit_only
+    family: transformer
+    source_config_path: experiments/transformer_mortstat_60m/scratch_tuning/formal_tuning_60m_seq_maskfix_v2_202604050119/winner_refit_trainval/config.yaml
+  - model_id: transformer_age_only_latefusion
+    family: transformer
+    source_config_path: experiments/transformer_mortstat_covariates_60m/core_v1/age_only_latefusion_scratch/formal_tuning_60m_age_only_202604051722/winner_refit_trainval/config.yaml
+  - model_id: transformer_age_only_residual
+    family: transformer
+    source_config_path: experiments/transformer_mortstat_covariates_60m/core_v1/age_only_residual_fusion_scratch/tuning_age_only_residual_mps_202604120024/winner_refit_trainval/config.yaml
+  - model_id: transformer_level1_latefusion
+    family: transformer
+    source_config_path: experiments/transformer_mortstat_covariates_60m/core_v1/level1_latefusion_scratch/formal_tuning_60m_seq_202604052225/winner_refit_trainval/config.yaml
+  - model_id: transformer_level1_residual
+    family: transformer
+    source_config_path: experiments/transformer_mortstat_covariates_60m/core_v1/level1_residual_fusion_scratch/tuning_level1_residual_mps_202604121840/winner_refit_trainval/config.yaml
+
+not_ready_models: []
